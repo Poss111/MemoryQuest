@@ -1,0 +1,87 @@
+from aws_cdk import (
+    Stack,
+    aws_lambda as _lambda,
+    aws_apigateway as apigw,
+    aws_dynamodb as ddb,
+    aws_s3 as s3,
+    RemovalPolicy,
+)
+from constructs import Construct
+
+class MemoryQuestStack(Stack):
+    def __init__(self, scope: Construct, id: str, **kwargs):
+        super().__init__(scope, id, **kwargs)
+
+        # DynamoDB Table
+        table = ddb.Table(
+            self, "MemoryQuestTable",
+            partition_key={"name": "PK", "type": ddb.AttributeType.STRING},
+            sort_key={"name": "SK", "type": ddb.AttributeType.STRING},
+            removal_policy=RemovalPolicy.DESTROY
+        )
+
+        # S3 Bucket for rewards
+        bucket = s3.Bucket(
+            self, "MemoryQuestRewards",
+            versioned=True,
+            removal_policy=RemovalPolicy.DESTROY,
+            auto_delete_objects=True
+        )
+
+        # Common Lambda config
+        lambda_common = dict(
+            runtime=_lambda.Runtime.PYTHON_3_12,
+            handler="index.lambda_handler",
+            environment={
+                "TABLE_NAME": table.table_name,
+                "BUCKET_NAME": bucket.bucket_name
+            }
+        )
+
+        # Lambda functions
+        create_quest = _lambda.Function(
+            self, "CreateQuestFunction",
+            code=_lambda.Code.from_asset("memory_quest/lambdas/create_quest"),
+            **lambda_common
+        )
+
+        get_clue = _lambda.Function(
+            self, "GetClueFunction",
+            code=_lambda.Code.from_asset("memory_quest/lambdas/get_clue"),
+            **lambda_common
+        )
+
+        submit_answer = _lambda.Function(
+            self, "SubmitAnswerFunction",
+            code=_lambda.Code.from_asset("memory_quest/lambdas/submit_answer"),
+            **lambda_common
+        )
+
+        get_reward = _lambda.Function(
+            self, "GetRewardFunction",
+            code=_lambda.Code.from_asset("memory_quest/lambdas/get_reward"),
+            **lambda_common
+        )
+
+        # Permissions
+        for fn in [create_quest, get_clue, submit_answer, get_reward]:
+            table.grant_read_write_data(fn)
+            bucket.grant_read(fn)
+
+        # API Gateway
+        api = apigw.RestApi(self, "MemoryQuestAPI",
+                            rest_api_name="Memory Quest Service")
+
+        quests = api.root.add_resource("quests")
+        quests.add_method("POST", apigw.LambdaIntegration(create_quest))
+
+        clue = api.root.add_resource("clue")
+        clue.add_method("GET", apigw.LambdaIntegration(get_clue))
+        clue.add_method("POST", apigw.LambdaIntegration(submit_answer))
+
+        reward = api.root.add_resource("reward")
+        reward.add_method("GET", apigw.LambdaIntegration(get_reward))
+
+        # Outputs
+        self.api_url = self.node.try_get_context("api_url")
+        self.api_url = api.url
