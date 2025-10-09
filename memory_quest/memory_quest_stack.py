@@ -67,8 +67,14 @@ class MemoryQuestStack(Stack):
             **lambda_common
         )
 
+        get_completed_quests = _lambda.Function(
+            self, "GetCompletedQuestsFunction",
+            code=_lambda.Code.from_asset("memory_quest/lambdas/get_completed_quests"),
+            **lambda_common
+        )
+
         # Permissions
-        for fn in [create_quest, get_clue, submit_answer, get_reward]:
+        for fn in [create_quest, get_clue, submit_answer, get_reward, get_completed_quests]:
             table.grant_read_write_data(fn)
             bucket.grant_read(fn)
 
@@ -94,6 +100,10 @@ class MemoryQuestStack(Stack):
         reward = api.root.add_resource("reward")
         reward.add_method("GET", apigw.LambdaIntegration(get_reward),
                           api_key_required=False)
+
+        completed_quests = api.root.add_resource("completed-quests")
+        completed_quests.add_method("GET", apigw.LambdaIntegration(get_completed_quests),
+                                    api_key_required=False)
 
         # S3 Bucket for React App
         website_bucket = s3.Bucket(

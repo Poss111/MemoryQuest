@@ -12,6 +12,9 @@ interface Quest {
   clues: string[];
   correct_answer: string;
   reward: string;
+  reward_type?: string;
+  difficulty?: string;
+  category?: string;
 }
 
 interface CreateQuestResponse {
@@ -39,6 +42,26 @@ interface RewardResponse {
   completed_at?: string;
 }
 
+interface CompletedQuest {
+  quest_id: string;
+  title: string;
+  description: string;
+  clues: string[];
+  correct_answer: string;
+  reward: string;
+  reward_type: string;
+  completed_at: string;
+  difficulty: string;
+  category: string;
+  total_attempts: number;
+  guesses: string[];
+}
+
+interface CompletedQuestsResponse {
+  completed_quests: CompletedQuest[];
+  total_count: number;
+}
+
 function App() {
   const [quest, setQuest] = useState<Quest | null>(null);
   const [currentClueIndex, setCurrentClueIndex] = useState(0);
@@ -47,35 +70,56 @@ function App() {
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [gameState, setGameState] = useState<'menu' | 'playing' | 'completed'>('menu');
+  const [activeTab, setActiveTab] = useState<'quest' | 'history'>('quest');
+  const [completedQuests, setCompletedQuests] = useState<CompletedQuest[]>([]);
+
+  // Load completed quests from DynamoDB
+  const loadCompletedQuests = async () => {
+    try {
+      const response = await axios.get<CompletedQuestsResponse>(`${API_BASE_URL}/completed-quests`);
+      if (response.data.completed_quests) {
+        setCompletedQuests(response.data.completed_quests);
+      }
+    } catch (error) {
+      console.error('Error loading completed quests:', error);
+    }
+  };
+
+  // Load completed quests when switching to history tab
+  React.useEffect(() => {
+    if (activeTab === 'history') {
+      loadCompletedQuests();
+    }
+  }, [activeTab]);
 
   const createNewQuest = async () => {
     setIsLoading(true);
     try {
       const response = await axios.post<CreateQuestResponse>(`${API_BASE_URL}/quests`, {
-        title: "Memory Quest Challenge",
-        description: "Test your memory with this interactive quest!",
+        title: "💕 Our Love Story Quest 💕",
+        description: "A romantic journey through our 5 years together, celebrating our beautiful memories!",
         clues: [
-          "First clue: Look for patterns in the sequence",
-          "Second clue: Think about what comes next",
-          "Third clue: Consider the context and meaning"
+          "💖 First clue: Think about our first meeting - what special place brought our hearts together? (Hint: It's where dreams begin)",
+          "💕 Second clue: Remember our first kiss - what magical moment sealed our fate? (Hint: It's what makes my heart skip)",
+          "💝 Third clue: What word captures my promise to you for all our tomorrows? (Hint: It's what I feel when I look into your eyes)"
         ],
-        correct_answer: "memory",
-        reward: "Congratulations! You've mastered the Memory Quest! 🎉",
+        correct_answer: "forever",
+        reward: "💕 Happy 5th Anniversary, my beautiful Kerissa! 💕\n\nYou've completed our love story quest! Every day with you has been an adventure, every moment a treasure. From our first hello to this special day, you've filled my life with joy, laughter, and endless love.\n\nHere's to 5 years of beautiful memories and to forever more adventures together. You are my heart, my soul, my everything.\n\nI love you more than all the stars in the sky! ✨💕",
         reward_type: "message"
       });
 
       if (response.data.quest_id) {
         setQuest({
           quest_id: response.data.quest_id,
-          title: "Memory Quest Challenge",
-          description: "Test your memory with this interactive quest!",
+          title: "💕 Our Love Story Quest 💕",
+          description: "A romantic journey through our 5 years together, celebrating our beautiful memories!",
           clues: [
-            "First clue: Look for patterns in the sequence",
-            "Second clue: Think about what comes next", 
-            "Third clue: Consider the context and meaning"
+            "💖 First clue: Think about our first meeting - what special place brought our hearts together? (Hint: It's where dreams begin)",
+            "💕 Second clue: Remember our first kiss - what magical moment sealed our fate? (Hint: It's what makes my heart skip)",
+            "💝 Third clue: What word captures my promise to you for all our tomorrows? (Hint: It's what I feel when I look into your eyes)"
           ],
-          correct_answer: "memory",
-          reward: "Congratulations! You've mastered the Memory Quest! 🎉"
+          correct_answer: "forever",
+          reward: "💕 Happy 5th Anniversary, my beautiful Kerissa! 💕\n\nYou've completed our love story quest! Every day with you has been an adventure, every moment a treasure. From our first hello to this special day, you've filled my life with joy, laughter, and endless love.\n\nHere's to 5 years of beautiful memories and to forever more adventures together. You are my heart, my soul, my everything.\n\nI love you more than all the stars in the sky! ✨💕"
         });
         setCurrentClueIndex(0);
         setGameState('playing');
@@ -124,6 +168,10 @@ function App() {
       if (response.data.is_correct) {
         setMessage(response.data.message);
         setGameState('completed');
+        
+        // Reload completed quests from DynamoDB
+        loadCompletedQuests();
+        
         getReward(quest.quest_id);
       } else {
         setMessage(response.data.message);
@@ -170,21 +218,40 @@ function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>🧩 Memory Quest</h1>
-        <p>Test your memory and solve the puzzle!</p>
+        <h1>💕 Happy 5th Anniversary Kerissa! 💕</h1>
+        <p>A romantic memory quest celebrating our beautiful journey together</p>
       </header>
 
       <main className="App-main">
-        {gameState === 'menu' && (
+        {/* Tab Navigation */}
+        <div className="tab-navigation">
+          <button 
+            className={`tab-button ${activeTab === 'quest' ? 'active' : ''}`}
+            onClick={() => setActiveTab('quest')}
+          >
+            💕 Play Quest 💕
+          </button>
+          <button 
+            className={`tab-button ${activeTab === 'history' ? 'active' : ''}`}
+            onClick={() => setActiveTab('history')}
+          >
+            📚 Quest History 📚
+          </button>
+        </div>
+
+        {/* Quest Tab Content */}
+        {activeTab === 'quest' && (
+          <>
+            {gameState === 'menu' && (
           <div className="menu">
-            <h2>Welcome to Memory Quest!</h2>
-            <p>Click the button below to start a new quest and test your memory skills.</p>
+            <h2>💖 Welcome to Our Love Story Quest! 💖</h2>
+            <p>My dearest Kerissa, this is a special gift for our 5th anniversary. Let's take a romantic journey through our beautiful memories together. Click below to begin our love story adventure!</p>
             <button 
               onClick={createNewQuest} 
               disabled={isLoading}
               className="start-button"
             >
-              {isLoading ? 'Creating Quest...' : 'Start New Quest'}
+              {isLoading ? 'Creating Our Love Quest...' : '💕 Start Our Love Story Quest 💕'}
             </button>
           </div>
         )}
@@ -198,27 +265,27 @@ function App() {
             </div>
 
             <div className="clue-section">
-              <h3>Current Clue:</h3>
+              <h3>💝 Your Love Clue:</h3>
               <div className="clue-box">
-                {isLoading ? 'Loading clue...' : currentClue}
+                {isLoading ? 'Loading your romantic clue...' : currentClue}
               </div>
             </div>
 
             <div className="clue-navigation">
               {currentClueIndex < quest.clues.length - 1 && (
                 <button onClick={nextClue} disabled={isLoading}>
-                  Next Clue
+                  💕 Next Love Clue 💕
                 </button>
               )}
             </div>
 
             <div className="answer-section">
-              <h3>Your Answer:</h3>
+              <h3>💖 Your Romantic Answer:</h3>
               <input
                 type="text"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Enter your answer..."
+                placeholder="What's your answer, my love?"
                 disabled={isLoading}
                 onKeyPress={(e) => e.key === 'Enter' && submitAnswer()}
               />
@@ -226,25 +293,133 @@ function App() {
                 onClick={submitAnswer} 
                 disabled={isLoading || !answer.trim()}
               >
-                {isLoading ? 'Submitting...' : 'Submit Answer'}
+                {isLoading ? 'Sending Love...' : '💕 Submit My Answer 💕'}
               </button>
             </div>
 
             <button onClick={resetGame} className="reset-button">
-              Reset Game
+              💕 Start Over 💕
             </button>
           </div>
         )}
 
         {gameState === 'completed' && (
           <div className="completed">
-            <h2>🎉 Quest Completed!</h2>
+            <h2>💕 Quest Completed! 💕</h2>
             <div className="reward-box">
-              {message}
+              {message && message.startsWith('/pictures/') ? (
+                <img 
+                  src={message} 
+                  className="reward-image"
+                  alt="Quest Reward"
+                  style={{ maxWidth: '100%', height: 'auto', borderRadius: '15px' }}
+                />
+              ) : (
+                <div className="reward-text">{message}</div>
+              )}
             </div>
             <button onClick={resetGame} className="play-again-button">
-              Play Again
+              💖 Play Our Love Story Again 💖
             </button>
+          </div>
+        )}
+          </>
+        )}
+
+        {/* History Tab Content */}
+        {activeTab === 'history' && (
+          <div className="quest-history">
+            <h2>📚 Your Quest History 📚</h2>
+            {completedQuests.length === 0 ? (
+              <div className="no-history">
+                <p>No quests completed yet! Complete your first quest to see it here.</p>
+              </div>
+            ) : (
+              <div className="history-list">
+                {completedQuests.map((completedQuest, index) => (
+                  <div key={completedQuest.quest_id} className="history-item">
+                    <div className="history-header">
+                      <h3>{completedQuest.title}</h3>
+                      <div className="history-meta">
+                        <span className={`difficulty-badge ${completedQuest.difficulty}`}>
+                          {completedQuest.difficulty}
+                        </span>
+                        <span className="category-badge">
+                          {completedQuest.category}
+                        </span>
+                        <span className="completion-date">
+                          {new Date(completedQuest.completed_at).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className="history-content">
+                      <div className="history-section">
+                        <h4>💝 Description</h4>
+                        <p>{completedQuest.description}</p>
+                      </div>
+                      
+                      <div className="history-section">
+                        <h4>🔍 Clues</h4>
+                        <ul className="clues-list">
+                          {completedQuest.clues.map((clue, clueIndex) => (
+                            <li key={clueIndex} className="clue-item">
+                              <span className="clue-number">{clueIndex + 1}</span>
+                              <span className="clue-text">{clue}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div className="history-section">
+                        <h4>✅ Answer</h4>
+                        <div className="answer-display">
+                          <strong>{completedQuest.correct_answer}</strong>
+                        </div>
+                      </div>
+                      
+                      <div className="history-section">
+                        <h4>📊 Attempts & Guesses</h4>
+                        <div className="attempts-display">
+                          <div className="attempts-summary">
+                            <span className="attempts-count">
+                              {completedQuest.total_attempts} attempt{completedQuest.total_attempts !== 1 ? 's' : ''}
+                            </span>
+                          </div>
+                          <div className="guesses-list">
+                            {completedQuest.guesses.map((guess, guessIndex) => (
+                              <div key={guessIndex} className={`guess-item ${guessIndex === completedQuest.guesses.length - 1 ? 'correct' : 'incorrect'}`}>
+                                <span className="guess-number">{guessIndex + 1}</span>
+                                <span className="guess-text">{guess}</span>
+                                <span className="guess-status">
+                                  {guessIndex === completedQuest.guesses.length - 1 ? '✓' : '✗'}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="history-section">
+                        <h4>🎁 Reward</h4>
+                        <div className="reward-display">
+                          {completedQuest.reward && completedQuest.reward.startsWith('/pictures/') ? (
+                            <img 
+                              src={completedQuest.reward} 
+                              className="history-reward-image"
+                              alt={`Reward for ${completedQuest.title}`}
+                              style={{ maxWidth: '100%', height: 'auto', borderRadius: '8px' }}
+                            />
+                          ) : (
+                            <div className="reward-text">{completedQuest.reward}</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -256,7 +431,7 @@ function App() {
       </main>
 
       <footer className="App-footer">
-        <p>Memory Quest - Built with React & AWS</p>
+        <p>💕 Made with love for Kerissa on our 5th Anniversary 💕</p>
       </footer>
     </div>
   );
