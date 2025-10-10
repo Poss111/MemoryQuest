@@ -32,8 +32,8 @@
     },
     {
       "id": "brother_quest",
-      "title": "2022 Quest",
-      "description": "What did we do in 2022??",
+      "title": "2021 Quest",
+      "description": "What did we do in 2021??",
       "clues": [
         "First clue: He can wear a uniform and still act like he’s starring in his own comedy show.",
         "Second clue: He’s the ‘little’ one who somehow towers in both height and energy.",
@@ -167,27 +167,27 @@
     },
     {
       "id": "haitian_card_quest",
-      "title": "2022 Quest",
-      "description": "What did we do in 2022?? (Two words)",
+      "title": "2024 Quest",
+      "description": "What did we do in 2024?? (Two words)",
       "clues": [
-        "First clue: A piece of home, folded and sent across miles.",
-        "Second clue: Written with love, sealed with hope, carrying messages that bridge distances.",
-        "Third clue: When words travel far, when hearts connect through ink and paper."
+        "First clue: Earned after miles of headlights, laughter, and sleepy car snacks on a road that refused to end.",
+        "Second clue: Family, farewells, and a lesson in what real mac and cheese shouldn’t taste like. (Hint: It looked homemade… but our taste buds knew better.)",
+        "Third clue: At the end of it all, you earned something priceless, not a document, but a right. (Hint: It’s your honorary proof of belonging.)"
       ],
       "correct_answer": "Haitian Card",
       "reward": "/pictures/rewards/HaitianCard.jpg",
       "reward_type": "picture",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "category": "anniversary"
     },
     {
       "id": "hawaii_quest",
-      "title": "2023 Quest",
-      "description": "What did we do in 2023??",
+      "title": "2022 Quest",
+      "description": "What did we do in 2022??",
       "clues": [
-        "First clue: Where the ocean meets the sky, and paradise becomes reality.",
-        "Second clue: Palm trees sway, waves crash, and every sunset feels like a painting.",
-        "Third clue: The island where time slows down and memories are made in golden light."
+        "First clue: Where the ocean flirted with the sand, and every sunset looked like it knew our names.",
+        "Second clue: We toasted one drink too many, rolled dice we maybe shouldn’t have, and still couldn’t stop laughing.",
+        "Third clue: Paradise, pricey pork, and the kind of bacon you talk about for years."
       ],
       "correct_answer": "Hawaii",
       "reward": "/pictures/rewards/Hawaii2.jpg",
@@ -197,17 +197,17 @@
     },
     {
       "id": "home_quest",
-      "title": "2021 Quest",
-      "description": "What did we do in 2021??",
+      "title": "2023 Quest",
+      "description": "What did we do in 2023??",
       "clues": [
-        "First clue: Where hearts find rest, where love builds its foundation.",
-        "Second clue: More than walls and roof, it's where our story truly began.",
-        "Third clue: The place where 'I' became 'we' and dreams became reality."
+        "First clue: It wasn’t perfect, but it was ours walls filled with dreams louder than the neighbors.",
+        "Second clue: We unpacked more than boxes, we unpacked a chapter.",
+        "Third clue: Four walls, one roof, countless memories and somehow still the best place to end the day."
       ],
       "correct_answer": "Home",
       "reward": "/pictures/rewards/Home.jpg",
       "reward_type": "picture",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "category": "anniversary"
     },
     {
@@ -227,12 +227,12 @@
     },
     {
       "id": "listening_quest",
-      "title": "2023 Quest",
-      "description": "What did we do in 2023??",
+      "title": "Random Quest",
+      "description": "You will have to see :)",
       "clues": [
-        "First clue: Sometimes the greatest gift is simply being present.",
-        "Second clue: When ears become hearts, when silence speaks louder than words.",
-        "Third clue: The art of hearing not just words, but the feelings behind them."
+        "First clue: Silence isn’t empty, it’s the space where love learns to breathe.",
+        "Second clue: It’s the hardest skill to practice when your thoughts are loud.",
+        "Third clue: It’s what I’m learning, slowly and sincerely because your voice deserves more than my replies. (Hint: The word I struggle with, but keep trying to get right.)"
       ],
       "correct_answer": "Listening",
       "reward": "/pictures/rewards/Listening.jpg",
@@ -242,27 +242,27 @@
     },
     {
       "id": "new_life_quest",
-      "title": "2024 Quest",
-      "description": "What did we do in 2024?? (Two words)",
+      "title": "2025 Quest",
+      "description": "What did we do in 2025??",
       "clues": [
-        "First clue: When everything changes, when the old gives way to something beautiful.",
-        "Second clue: Fresh starts, new beginnings, and the promise of tomorrow.",
-        "Third clue: The moment when yesterday's dreams become today's reality."
+        "First clue: He arrived tiny, loud, and instantly changed what the word family meant.",
+        "Second clue: Sleep became a myth, smiles became constant, and suddenly everyone had a new favorite person.",
+        "Third clue: From the moment we met him, it was clear he was truly ‘Nate-ural’ at bringing joy"
       ],
-      "correct_answer": "New Life",
+      "correct_answer": "Nathaniel",
       "reward": "/pictures/rewards/NewLife.jpg",
       "reward_type": "picture",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "category": "anniversary"
     },
     {
       "id": "paint_quest",
-      "title": "2023 Quest",
-      "description": "What did we do in 2023??",
+      "title": "Random Quest",
+      "description": "You will have to see :)",
       "clues": [
-        "First clue: When creativity flows from brush to canvas, when colors tell stories.",
-        "Second clue: Art becomes therapy, painting becomes meditation, and walls become galleries.",
-        "Third clue: The moment when blank spaces transform into expressions of the soul."
+        "First clue: Brush in hand, masterpiece in theory but laughter on every stroke.",
+        "Second clue: Color on canvas, not quite where it should be and somehow that made it perfect.",
+        "Third clue: Two artists, one questionable gallery and hearts brighter than the palette."
       ],
       "correct_answer": "Paint",
       "reward": "/pictures/rewards/Paint.jpg",
@@ -272,14 +272,14 @@
     },
     {
       "id": "puppy_quest",
-      "title": "2024 Quest",
-      "description": "What did we do in 2024??",
+      "title": "2022 Quest",
+      "description": "What did we do in 2022??",
       "clues": [
-        "First clue: Small paws, big heart, and eyes that melt every worry away.",
-        "Second clue: When love comes in a furry package, when joy has four legs.",
-        "Third clue: The newest member of our family, bringing laughter and unconditional love."
+        "First clue: If we move, she moves. If we sit, she sighs. Distance isn’t in her vocabulary.",
+        "Second clue: Gold in her coat, sunshine in her soul, and not a moment of peace when she’s around.",
+        "Third clue: She sails through the house like she owns the sea tail high, heart wide open."
       ],
-      "correct_answer": "Puppy",
+      "correct_answer": "Nami",
       "reward": "/pictures/rewards/Puppy.jpg",
       "reward_type": "picture",
       "difficulty": "easy",
@@ -287,32 +287,32 @@
     },
     {
       "id": "tattoo_quest",
-      "title": "2023 Quest",
-      "description": "What did we do in 2023??",
+      "title": "2024 Quest",
+      "description": "What did we do in 2024??",
       "clues": [
-        "First clue: When art becomes permanent, when stories are written on skin.",
-        "Second clue: Needle meets flesh, ink meets soul, and memories become forever.",
-        "Third clue: The moment when love becomes art, when commitment becomes visible."
+        "First clue: Etched in ink, a mark that time can’t fade our story written in tiny lines",
+        "Second clue: Two peas, one pod but we changed the rhyme just for us.",
+        "Third clue: It’s a memory on skin, a promise in code the one that says we’ll always be a poss."
       ],
       "correct_answer": "Tattoo",
       "reward": "/pictures/rewards/Tattoo.jpg",
       "reward_type": "picture",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "category": "anniversary"
     },
     {
       "id": "the_chin_quest",
-      "title": "2022 Quest",
-      "description": "What did we do in 2022?? (Two words)",
+      "title": "Random Quest",
+      "description": "You will have to see :)",
       "clues": [
-        "First clue: When a simple gesture becomes a signature move.",
-        "Second clue: The playful touch that says 'I love you' without words.",
-        "Third clue: That special spot where affection meets humor, where love shows its silly side."
+        "First clue: It’s always there when you think sometimes held by a hand in deep thought, or tickled by a smile.",
+        "Second clue: It’s what you raise when you’re confident, or what someone might lovingly boop after a teasing remark.",
+        "Third clue: Some say to keep this part up when things get tough or when posing for a cute photo together."
       ],
-      "correct_answer": "The Chin",
+      "correct_answer": "Chin",
       "reward": "/pictures/rewards/TheChin.jpg",
       "reward_type": "picture",
-      "difficulty": "easy",
+      "difficulty": "Hard",
       "category": "anniversary"
     },
     {
@@ -320,9 +320,9 @@
       "title": "2020 Quest",
       "description": "What did we do in 2020??",
       "clues": [
-        "First clue: When two hearts became one, when promises were made forever.",
-        "Second clue: The day when 'I do' changed everything, when love became official.",
-        "Third clue: The beginning of our forever, the moment our story truly started."
+        "First clue: It wasn’t the crowd we imagined, but it was the moment that mattered most.",
+        "Second clue: Family gathered near and far some through screens, some by our side but all with hearts full.",
+        "Third clue: It began our forever, even if the guest list was half and one day, we’ll say those words again, just for us."
       ],
       "correct_answer": "Wedding",
       "reward": "/pictures/rewards/Wedding.jpg",

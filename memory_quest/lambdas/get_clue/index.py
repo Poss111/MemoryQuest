@@ -51,6 +51,27 @@ def lambda_handler(event, context):
         # Get current clue index from query parameters
         clue_index = int(event.get('queryStringParameters', {}).get('clue_index', 0))
         
+        # If requesting first clue (index 0), return all clues for better performance
+        if clue_index == 0:
+            return {
+                'statusCode': 200,
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*'
+                },
+                'body': json.dumps({
+                    'clue': clues[0] if clues else None,
+                    'clue_index': 0,
+                    'total_clues': len(clues),
+                    'all_clues': clues,
+                    'description': quest.get('description', ''),
+                    'title': quest.get('title', ''),
+                    'correct_answer': quest.get('correct_answer', ''),
+                    'reward': quest.get('reward', ''),
+                    'reward_type': quest.get('reward_type', 'message')
+                })
+            }
+        
         if clue_index >= len(clues):
             return {
                 'statusCode': 200,
@@ -75,7 +96,9 @@ def lambda_handler(event, context):
             'body': json.dumps({
                 'clue': clues[clue_index],
                 'clue_index': clue_index,
-                'total_clues': len(clues)
+                'total_clues': len(clues),
+                'description': quest.get('description', ''),
+                'title': quest.get('title', '')
             })
         }
         

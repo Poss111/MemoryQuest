@@ -19,6 +19,11 @@ interface Quest {
 
 interface CreateQuestResponse {
   quest_id: string;
+  quest_config_id: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  category: string;
   message: string;
 }
 
@@ -26,6 +31,12 @@ interface ClueResponse {
   clue: string;
   clue_index: number;
   total_clues: number;
+  description: string;
+  title: string;
+  all_clues?: string[];
+  correct_answer?: string;
+  reward?: string;
+  reward_type?: string;
 }
 
 interface AnswerResponse {
@@ -72,6 +83,7 @@ function App() {
   const [gameState, setGameState] = useState<'menu' | 'playing' | 'completed'>('menu');
   const [activeTab, setActiveTab] = useState<'quest' | 'history'>('quest');
   const [completedQuests, setCompletedQuests] = useState<CompletedQuest[]>([]);
+  const [cluesLoaded, setCluesLoaded] = useState(false);
 
   // Load completed quests from DynamoDB
   const loadCompletedQuests = async () => {
@@ -95,34 +107,24 @@ function App() {
   const createNewQuest = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.post<CreateQuestResponse>(`${API_BASE_URL}/quests`, {
-        title: "💕 Our Love Story Quest 💕",
-        description: "A romantic journey through our 5 years together, celebrating our beautiful memories!",
-        clues: [
-          "💖 First clue: Think about our first meeting - what special place brought our hearts together? (Hint: It's where dreams begin)",
-          "💕 Second clue: Remember our first kiss - what magical moment sealed our fate? (Hint: It's what makes my heart skip)",
-          "💝 Third clue: What word captures my promise to you for all our tomorrows? (Hint: It's what I feel when I look into your eyes)"
-        ],
-        correct_answer: "forever",
-        reward: "💕 Happy 5th Anniversary, my beautiful Kerissa! 💕\n\nYou've completed our love story quest! Every day with you has been an adventure, every moment a treasure. From our first hello to this special day, you've filled my life with joy, laughter, and endless love.\n\nHere's to 5 years of beautiful memories and to forever more adventures together. You are my heart, my soul, my everything.\n\nI love you more than all the stars in the sky! ✨💕",
-        reward_type: "message"
-      });
+      // Call the create_quest Lambda which randomly selects a quest
+      const response = await axios.post<CreateQuestResponse>(`${API_BASE_URL}/quests`);
 
       if (response.data.quest_id) {
+        // Set quest with data returned from the Lambda
         setQuest({
           quest_id: response.data.quest_id,
-          title: "💕 Our Love Story Quest 💕",
-          description: "A romantic journey through our 5 years together, celebrating our beautiful memories!",
-          clues: [
-            "💖 First clue: Think about our first meeting - what special place brought our hearts together? (Hint: It's where dreams begin)",
-            "💕 Second clue: Remember our first kiss - what magical moment sealed our fate? (Hint: It's what makes my heart skip)",
-            "💝 Third clue: What word captures my promise to you for all our tomorrows? (Hint: It's what I feel when I look into your eyes)"
-          ],
-          correct_answer: "forever",
-          reward: "💕 Happy 5th Anniversary, my beautiful Kerissa! 💕\n\nYou've completed our love story quest! Every day with you has been an adventure, every moment a treasure. From our first hello to this special day, you've filled my life with joy, laughter, and endless love.\n\nHere's to 5 years of beautiful memories and to forever more adventures together. You are my heart, my soul, my everything.\n\nI love you more than all the stars in the sky! ✨💕"
+          title: response.data.title,
+          description: response.data.description,
+          clues: [], // Will be populated when we get the first clue
+          correct_answer: "", // Will be populated when we get the first clue
+          reward: "", // Will be populated when we get the first clue
+          difficulty: response.data.difficulty,
+          category: response.data.category
         });
         setCurrentClueIndex(0);
         setGameState('playing');
+        setCluesLoaded(false);
         getClue(response.data.quest_id, 0);
       }
     } catch (error) {
@@ -132,7 +134,7 @@ function App() {
     setIsLoading(false);
   };
 
-  const getClue = async (questId: string, clueIndex: number) => {
+  const getClue = async (questId: string, clueIndex: number = 0) => {
     setIsLoading(true);
     try {
       const response = await axios.get<ClueResponse>(`${API_BASE_URL}/clue`, {
@@ -142,11 +144,28 @@ function App() {
         }
       });
 
-      if (response.data.clue) {
-        setCurrentClue(response.data.clue);
+      if (response.data.all_clues) {
+        setCurrentClue(response.data.all_clues[0]);
+        setCurrentClueIndex(0); // Start at index 0, not length
         setMessage('');
+        
+        // Update quest with data from API response - don't rely on existing quest state
+        setQuest(prevQuest => ({
+          ...prevQuest!,
+          description: response.data.description || prevQuest!.description,
+          title: response.data.title || prevQuest!.title,
+          clues: response.data.all_clues || prevQuest!.clues,
+          correct_answer: response.data.correct_answer || prevQuest!.correct_answer,
+          reward: response.data.reward || prevQuest!.reward,
+          reward_type: response.data.reward_type || prevQuest!.reward_type
+        }));
+        
+        // Mark clues as loaded if we received all clues
+        if (response.data.all_clues && response.data.all_clues.length > 0) {
+          setCluesLoaded(true);
+        }
       } else {
-        setMessage('No more clues available!');
+        setMessage('No clues available!');
       }
     } catch (error) {
       setMessage('Error getting clue. Please try again.');
@@ -201,8 +220,30 @@ function App() {
   const nextClue = () => {
     if (quest && currentClueIndex < quest.clues.length - 1) {
       const nextIndex = currentClueIndex + 1;
-      setCurrentClueIndex(nextIndex);
-      getClue(quest.quest_id, nextIndex);
+      
+      // If we have all clues locally, cycle through them without API calls
+      if (quest.clues && quest.clues.length > 0) {
+        setCurrentClueIndex(nextIndex);
+        setCurrentClue(quest.clues[nextIndex]);
+      } else {
+        // Fallback to API call if we don't have all clues
+        getClue(quest.quest_id, nextIndex);
+      }
+    }
+  };
+
+  const prevClue = () => {
+    if (quest && currentClueIndex > 0) {
+      const prevIndex = currentClueIndex - 1;
+      
+      // If we have all clues locally, cycle through them without API calls
+      if (quest.clues && quest.clues.length > 0) {
+        setCurrentClueIndex(prevIndex);
+        setCurrentClue(quest.clues[prevIndex]);
+      } else {
+        // Fallback to API call if we don't have all clues
+        getClue(quest.quest_id, prevIndex);
+      }
     }
   };
 
@@ -213,6 +254,7 @@ function App() {
     setAnswer('');
     setMessage('');
     setGameState('menu');
+    setCluesLoaded(false);
   };
 
   return (
@@ -272,7 +314,12 @@ function App() {
             </div>
 
             <div className="clue-navigation">
-              {currentClueIndex < quest.clues.length - 1 && (
+              {cluesLoaded && currentClueIndex > 0 && (
+                <button onClick={prevClue} disabled={isLoading}>
+                  💕 Previous Love Clue 💕
+                </button>
+              )}
+              {cluesLoaded && currentClueIndex < quest.clues.length - 1 && (
                 <button onClick={nextClue} disabled={isLoading}>
                   💕 Next Love Clue 💕
                 </button>
